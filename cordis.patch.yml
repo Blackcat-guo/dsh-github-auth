@@ -1,0 +1,4 @@
+# github-auth bundle patch: adds the GitHub sign-in page to the settings dialog.
+- insert:
+    - id: github-auth
+      name: '@local/github-auth'

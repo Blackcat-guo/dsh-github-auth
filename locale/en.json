@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub sign-in",
+    "description": "Store your GitHub authorization once, see the signed-in account, and let git push without re-entering credentials."
+  }
+}

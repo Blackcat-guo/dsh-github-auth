@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub 登录",
+    "description": "把 GitHub 授权存进 DSH，一次登录长期保留；查看当前账号，让 git push 不再反复输入凭据。"
+  }
+}
