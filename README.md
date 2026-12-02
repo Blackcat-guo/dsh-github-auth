@@ -38,10 +38,19 @@
 
 ## 安装
 
+仓库：<https://github.com/Blackcat-guo/dsh-github-auth>
+
 ```bash
-# 在 Harness 内用 plugin_manager 安装工作区包目录
-plugin_manager(action="install_bundle", target="/root/workspace/create/github-auth")
+git clone https://github.com/Blackcat-guo/dsh-github-auth.git ~/dsh-github-auth
 ```
+
+然后在 Harness 内用 plugin_manager 安装该目录：
+
+```
+plugin_manager(action="install_bundle", target="/root/dsh-github-auth")
+```
+
+装好后重开 DSH Web，进 **设置 → GitHub 登录**，粘贴令牌即可。
 
 ## 令牌权限
 
