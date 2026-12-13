@@ -4,8 +4,8 @@
  * The page is rendered by client.js. This half owns the one thing the browser
  * cannot do: keep a durable GitHub authorization and touch the machine. It
  * stores the token as a DSH credential record (never in configuration) and
- * exposes small routes through the host web server, behind the composition's
- * connection trust fence:
+ * exposes small routes through the host web server, admitted by the
+ * composition's connection listener (`auth: 'required'`):
  *
  *   GET  /github-auth/status   - current account + token validity
  *   POST /github-auth/token    - validate and store a pasted token
@@ -269,20 +269,23 @@ async function disableGit() {
 
 /**
  * Register the GitHub routes on the host web server.
+ *
+ * `auth: 'required'` is the 0.3.x route policy: the web server asks the
+ * connection listener to admit the request before the handler runs, so an
+ * unauthenticated browser gets a rejection without reaching this code. The
+ * handler still checks the admitted Peer's principal because these routes
+ * change credentials and git configuration, which only the local owner may do.
+ *
  * @param ctx - Host Context carrying the composition's `webServer`.
  */
 export function apply(ctx) {
-  /** Answer an untrusted request; true when the trust fence rejected it. */
-  const rejected = (req, res) => {
-    const connection = ctx.get('connection')
-    if (connection === undefined) return false
-    const status = connection.requestRejection(req)
-    if (status === undefined) {
-      return false
+  /** Reject a non-owner Peer; true when the response is already sent. */
+  const denied = (res, peer) => {
+    if (peer !== undefined && peer.principal.kind !== 'owner') {
+      sendJson(res, 403, { ok: false, error: '仅限本机所有者访问' })
+      return true
     }
-    res.statusCode = status
-    res.end()
-    return true
+    return false
   }
 
   ctx.effect(
@@ -290,8 +293,9 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: STATUS_PATH,
-        handler: async (req, res) => {
-          if (rejected(req, res)) return
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (denied(res, peer)) return
           if (req.method !== 'GET') return sendMethodNotAllowed(res, 'GET')
           try {
             sendJson(res, 200, await buildStatus(ctx))
@@ -308,8 +312,9 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: TOKEN_PATH,
-        handler: async (req, res) => {
-          if (rejected(req, res)) return
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (denied(res, peer)) return
           if (req.method !== 'POST') return sendMethodNotAllowed(res, 'POST')
           const text = await readBoundedBody(req)
           if (text === null) return sendJson(res, 413, { ok: false, error: '请求体过大' })
@@ -341,8 +346,9 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: VERIFY_PATH,
-        handler: async (req, res) => {
-          if (rejected(req, res)) return
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (denied(res, peer)) return
           if (req.method !== 'POST') return sendMethodNotAllowed(res, 'POST')
           const stored = await readStored(ctx)
           const payload = stored.record && stored.record.payload ? stored.record.payload : {}
@@ -367,8 +373,9 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: LOGOUT_PATH,
-        handler: async (req, res) => {
-          if (rejected(req, res)) return
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (denied(res, peer)) return
           if (req.method !== 'POST') return sendMethodNotAllowed(res, 'POST')
           await deleteStored(ctx)
           await disableGit()
@@ -383,8 +390,9 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: GIT_PATH,
-        handler: async (req, res) => {
-          if (rejected(req, res)) return
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (denied(res, peer)) return
           if (req.method === 'GET') return sendJson(res, 200, { enabled: await gitEnabled(), file: GIT_FILE })
           if (req.method !== 'POST') return sendMethodNotAllowed(res, 'GET, POST')
           const text = await readBoundedBody(req)
@@ -415,8 +423,9 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: PROVIDERS_PATH,
-        handler: async (req, res) => {
-          if (rejected(req, res)) return
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (denied(res, peer)) return
           if (req.method !== 'GET') return sendMethodNotAllowed(res, 'GET')
           const credentials = getCredentials(ctx)
           if (credentials === null) return sendJson(res, 200, { available: false, records: [] })

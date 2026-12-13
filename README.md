@@ -16,7 +16,9 @@
 
 设置 → **GitHub 登录**（`settings.section`，order 91）。四张卡：登录状态 / 登录·更换令牌 / git 免密 / 本机其他登录态。中英双语，跟随 DSH locale 自动切换。
 
-## Host 路由（同源，经 connection 信任栅栏）
+## Host 路由（同源，`auth: 'required'` 鉴权，仅本机 owner Peer）
+
+兼容 DSH `0.3.0-rc.1` 及以上（`engines.dsh: ^0.3.0-rc.1`）。路由用 0.3 内核的 `webServer.register({ kind: 'exact', auth: 'required', … })` 注册，未认证请求在进入 handler 前即被 connection 监听器拒绝；handler 收到的 `peer` 再确认 `principal.kind === 'owner'`。
 
 | 方法 | 路径 | 作用 |
 |---|---|---|

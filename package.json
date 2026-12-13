@@ -1,6 +1,6 @@
 {
   "name": "@local/github-auth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Keep your GitHub authorization inside DSH: store a token once, see who you are signed in as, and let git push/pull without re-entering credentials.",
@@ -23,7 +23,7 @@
     "README.md"
   ],
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+    "dsh": "^0.3.0-rc.1"
   },
   "dsh": {
     "bundle": {

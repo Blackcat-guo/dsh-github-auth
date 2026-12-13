@@ -13,10 +13,10 @@ window.__ModuleLoader__.load({
       border: 'var(--dsw-alias-border-l2, rgba(127,127,127,.28))',
       brand: 'var(--dsw-alias-brand-primary, #4f8cff)',
       link: 'var(--dsw-alias-link, #4f8cff)',
-      radiusLg: 'var(--dsw-alias-radius-lg, 12px)',
-      radiusMd: 'var(--dsw-alias-radius-md, 10px)',
-      radiusSm: 'var(--dsw-alias-radius-sm, 8px)',
-      font: 'var(--dsw-alias-font-family, inherit)',
+      radiusLg: 'var(--dsw-radius-lg, 16px)',
+      radiusMd: 'var(--dsw-radius-md, 12px)',
+      radiusSm: 'var(--dsw-radius-sm, 8px)',
+      font: 'var(--dsw-font-family, inherit)',
     }
 
     const TEXT = {
